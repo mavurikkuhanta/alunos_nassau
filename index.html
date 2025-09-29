@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma Definitiva de Estudos - Genética</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .tab-btn {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .tab-btn.active {
+            border-bottom-color: #3b82f6;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .tab-content { display: none; }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Jogo da Forca */
+        .question-panel-btn { display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; margin-bottom: 0.5rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background-color: #f8fafc; transition: all 0.2s; }
+        .question-panel-btn:hover { background-color: #eff6ff; border-color: #93c5fd; transform: translateY(-2px); }
+        .letter-box { width: 2.5rem; height: 2.5rem; border-bottom: 3px solid #374151; font-size: 1.5rem; text-transform: uppercase; }
+        .keyboard-btn { min-width: 2.5rem; height: 2.5rem; }
+        .keyboard-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Mapas Mentais & Quadros Interativos */
+        .interactive-toggle { cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid #3b82f6; transition: background-color 0.2s; }
+        .interactive-toggle:hover { background-color: #f1f5f9; }
+        .interactive-toggle .chevron { transition: transform 0.3s ease-in-out; }
+        .interactive-content { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out; }
+        .interactive-toggle.open + .interactive-content { max-height: 500px; }
+        .interactive-toggle.open .chevron { transform: rotate(90deg); }
+        
+        /* Animações Genética */
+        .animation-container { position: relative; min-height: 400px; border: 2px solid #e2e8f0; overflow: hidden; background: #fff; border-radius: 0.75rem; }
+        .animation-controls { display: flex; gap: 0.5rem; margin-top: 1rem; justify-content: center; }
+        .control-btn { padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; transition: all 0.2s; }
+        .play-btn { background-color: #2563eb; color: white; } .play-btn:hover { background-color: #1d4ed8; }
+        .reset-btn { background-color: #64748b; color: white; } .reset-btn:hover { background-color: #475569; }
+        
+        .mendel-cell, .gamete-cell { position: absolute; border: 2px solid; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; transition: all 1.5s ease-in-out; }
+        .mendel-cell { border-color: #6b7280; background-color: #f3f4f6; padding: 5px; font-size: 1.25rem; }
+        .gamete-cell { border-color: #10b981; background-color: #d1fae5; width: 60px; height: 40px; }
+        .flower { font-size: 2.5rem; }
+        .population-dot { position: absolute; width: 15px; height: 15px; border-radius: 50%; transition: all 1s ease-in-out; }
+
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900">Plataforma de Estudos de Genética</h1>
+            <p class="mt-2 text-lg text-slate-600">Uma plataforma interativa para uma revisão completa.</p>
+        </header>
+
+        <div class="mb-6 border-b border-slate-200">
+            <nav class="flex -mb-px overflow-x-auto" aria-label="Tabs">
+                <button class="tab-btn active border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="quiz">📝 Questões</button>
+                <button class="tab-btn border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="hangman">🤔 Jogo da Forca</button>
+                <button class="tab-btn border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="animations">🎬 Animações</button>
+                <button class="tab-btn border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="mindmaps">🧠 Mapas Mentais</button>
+                <button class="tab-btn border-b-2 border-transparent py-4 px-6 text-center font-medium" data-tab="tips">💡 Dicas para a Prova</button>
+            </nav>
+        </div>
+
+        <main>
+            <!-- Aba de Questões -->
+            <div id="quiz" class="tab-content active">
+                <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold mb-4 text-blue-600">Questões de Revisão Aprofundada</h2>
+                    <div id="quiz-container"></div>
+                    <div id="results-container" class="hidden mt-6 text-center"></div>
+                    <div class="mt-8 flex flex-col sm:flex-row justify-center items-center gap-4">
+                        <button id="submit-btn" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md">Verificar Respostas</button>
+                        <button id="reset-btn" class="hidden w-full sm:w-auto bg-slate-500 hover:bg-slate-600 text-white font-bold py-3 px-8 rounded-lg">Tentar Novamente</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Aba Jogo da Forca -->
+            <div id="hangman" class="tab-content">
+                 <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold mb-2 text-blue-600 text-center">Forca da Genética</h2>
+                    <p class="text-center text-slate-600 mb-4">Primeiro, escolha um tema. Depois, selecione uma pergunta no painel para começar a jogar.</p>
+                     <div class="text-center mb-6">
+                        <label for="theme-select-gen" class="font-semibold mr-2">Tema:</label>
+                        <select id="theme-select-gen" class="p-2 rounded border-gray-300 shadow-sm">
+                            <option value="leisDeMendel">Leis de Mendel</option>
+                            <option value="hardyWeinberg">Pressupostos de Hardy-Weinberg</option>
+                            <option value="teoriasEvolucao">Teorias da Evolução</option>
+                            <option value="dogmaCentral">Dogma Central</option>
+                            <option value="estruturaNucleotideo">Estrutura do Nucleotídeo</option>
+                        </select>
+                    </div>
+                    
+                    <div id="hangman-selection-panel">
+                         <h3 class="font-semibold text-lg text-center mb-3">Escolha uma pergunta para adivinhar a resposta:</h3>
+                         <div id="question-list" class="max-w-2xl mx-auto"></div>
+                    </div>
+
+                    <div id="hangman-game-area" class="hidden">
+                        <div class="flex flex-col items-center">
+                            <canvas id="hangman-canvas" width="200" height="250"></canvas>
+                            <p id="hangman-clue" class="text-lg text-center my-2 text-slate-700 font-medium h-12 flex items-center justify-center"></p>
+                            <div id="word-display" class="flex flex-wrap justify-center gap-2 my-4"></div>
+                            <p id="hangman-message" class="text-xl font-semibold my-2 h-8"></p>
+                            <div id="keyboard" class="flex flex-wrap justify-center gap-2 max-w-lg"></div>
+                            <button id="back-to-selection-btn" class="mt-6 bg-slate-500 hover:bg-slate-600 text-white font-bold py-2 px-6 rounded-lg">Escolher Outra Pergunta</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aba Animações -->
+            <div id="animations" class="tab-content">
+                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Animação: Leis de Mendel -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold text-center mb-2 text-blue-600">Leis de Mendel</h3>
+                        <div class="animation-container p-4">
+                           <div id="mendel-parent1" class="mendel-cell" style="top: 5%; left: 15%;">RR<span class="flower">🟣</span></div>
+                           <div id="mendel-parent2" class="mendel-cell" style="top: 5%; right: 15%;">rr<span class="flower">⚪️</span></div>
+                           <div id="mendel-child" class="mendel-cell" style="top: 40%; left: 50%; transform: translateX(-50%); opacity: 0;">Rr<span class="flower">🟣</span></div>
+                           <div id="mendel-gamete1" class="gamete-cell" style="top: 80%; left: 10%; opacity: 0;">R</div>
+                           <div id="mendel-gamete2" class="gamete-cell" style="top: 80%; left: 70%; opacity: 0;">r</div>
+                        </div>
+                        <p id="mendel-desc" class="text-center mt-4 h-12 text-slate-700 font-medium"></p>
+                        <div class="animation-controls">
+                            <button data-anim="mendel" data-step="prev" class="control-btn reset-btn">«</button>
+                            <button data-anim="mendel" data-step="next" class="control-btn play-btn">»</button>
+                        </div>
+                    </div>
+                     <!-- Animação: Fatores Evolutivos -->
+                     <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold text-center mb-2 text-blue-600">Fatores Evolutivos (Hardy-Weinberg)</h3>
+                        <div id="population-anim" class="animation-container p-4"></div>
+                        <p id="population-desc" class="text-center mt-4 h-12 text-slate-700 font-medium"></p>
+                        <div class="animation-controls">
+                             <button data-anim="population" data-step="prev" class="control-btn reset-btn">«</button>
+                            <button data-anim="population" data-step="next" class="control-btn play-btn">»</button>
+                        </div>
+                    </div>
+                    <!-- Quadro: Dogma Central -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg interactive-container">
+                        <h2 class="text-xl font-bold mb-4 text-blue-600">Quadro Interativo: Dogma Central</h2>
+                         <div class="grid grid-cols-3 gap-2 text-center font-bold text-white">
+                            <div class="bg-blue-500 p-2 rounded-t-lg">Replicação</div>
+                            <div class="bg-green-500 p-2 rounded-t-lg">Transcrição</div>
+                            <div class="bg-purple-500 p-2 rounded-t-lg">Tradução</div>
+                        </div>
+                        <div class="border-2 border-t-0 p-4 rounded-b-lg">
+                            <div class='interactive-toggle p-2 rounded'><strong>O que é?</strong><svg class='chevron h-5 w-5' fill='currentColor' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z' clip-rule='evenodd' /></svg></div>
+                            <div class='interactive-content grid grid-cols-3 gap-2 pl-4 text-sm'><p class="py-1 text-slate-600">DNA → DNA</p><p class="py-1 text-slate-600">DNA → RNA</p><p class="py-1 text-slate-600">RNA → Proteína</p></div>
+                            <div class='interactive-toggle p-2 rounded mt-2'><strong>Onde Ocorre?</strong><svg class='chevron h-5 w-5' fill='currentColor' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z' clip-rule='evenodd' /></svg></div>
+                            <div class='interactive-content grid grid-cols-3 gap-2 pl-4 text-sm'><p class="py-1 text-slate-600">Núcleo</p><p class="py-1 text-slate-600">Núcleo</p><p class="py-1 text-slate-600">Citoplasma (Ribossomos)</p></div>
+                             <div class='interactive-toggle p-2 rounded mt-2'><strong>Moléculas-Chave</strong><svg class='chevron h-5 w-5' fill='currentColor' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z' clip-rule='evenodd' /></svg></div>
+                            <div class='interactive-content grid grid-cols-3 gap-2 pl-4 text-sm'><p class="py-1 text-slate-600">DNA Polimerase, Helicase</p><p class="py-1 text-slate-600">RNA Polimerase</p><p class="py-1 text-slate-600">RNAm, RNAt, RNAr</p></div>
+                        </div>
+                    </div>
+                     <!-- Quadro: Lamarck vs Darwin -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg interactive-container">
+                        <h2 class="text-xl font-bold mb-4 text-blue-600">Quadro Interativo: Lamarck vs. Darwin</h2>
+                        <div class="grid grid-cols-2 gap-2 text-center font-bold text-white">
+                            <div class="bg-orange-500 p-2 rounded-t-lg">Lamarck</div>
+                            <div class="bg-indigo-500 p-2 rounded-t-lg">Darwin</div>
+                        </div>
+                         <div class="border-2 border-t-0 p-4 rounded-b-lg">
+                            <div class='interactive-toggle p-2 rounded'><strong>Ação do Meio</strong><svg class='chevron h-5 w-5' fill='currentColor' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z' clip-rule='evenodd' /></svg></div>
+                            <div class='interactive-content grid grid-cols-2 gap-2 pl-4 text-sm'><p class="py-1 text-slate-600">O meio <strong>cria a necessidade</strong> que induz a mudança.</p><p class="py-1 text-slate-600">O meio <strong>seleciona</strong> as variações mais aptas que já existem.</p></div>
+                            <div class='interactive-toggle p-2 rounded mt-2'><strong>Novos Caracteres</strong><svg class='chevron h-5 w-5' fill='currentColor' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z' clip-rule='evenodd' /></svg></div>
+                            <div class='interactive-content grid grid-cols-2 gap-2 pl-4 text-sm'><p class="py-1 text-slate-600">Surgem pelo <strong>uso e desuso</strong>.</p><p class="py-1 text-slate-600">Surgem ao acaso por <strong>mutação e recombinação</strong>.</p></div>
+                             <div class='interactive-toggle p-2 rounded mt-2'><strong>Transmissão de Caracteres</strong><svg class='chevron h-5 w-5' fill='currentColor' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z' clip-rule='evenodd' /></svg></div>
+                            <div class='interactive-content grid grid-cols-2 gap-2 pl-4 text-sm'><p class="py-1 text-slate-600">Herança das características <strong>adquiridas em vida</strong>.</p><p class="py-1 text-slate-600">Herança das características <strong>vantajosas selecionadas</strong>.</p></div>
+                        </div>
+                    </div>
+                     <!-- Quadro: Estrutura do Nucleotídeo -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg interactive-container lg:col-span-2">
+                        <h2 class="text-xl font-bold mb-4 text-blue-600">Quadro Interativo: Estrutura do Nucleotídeo</h2>
+                        <div class="border-2 p-4 rounded-lg">
+                            <div class='interactive-toggle p-2 rounded'><strong>Componentes Fundamentais</strong><svg class='chevron h-5 w-5' fill='currentColor' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z' clip-rule='evenodd' /></svg></div>
+                            <div class='interactive-content pl-4 text-sm'>
+                                <p class="py-1 text-slate-600"><strong>1. Grupo Fosfato:</strong> Confere a carga negativa à molécula.</p>
+                                <p class="py-1 text-slate-600"><strong>2. Açúcar Pentose:</strong> Esqueleto da molécula (Desoxirribose no DNA, Ribose no RNA).</p>
+                                <p class="py-1 text-slate-600"><strong>3. Base Nitrogenada:</strong> Carrega a informação genética (A, T, C, G, U).</p>
+                            </div>
+                            <div class='interactive-toggle p-2 rounded mt-2'><strong>Bases Nitrogenadas: Tipos e Pareamento</strong><svg class='chevron h-5 w-5' fill='currentColor' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z' clip-rule='evenodd' /></svg></div>
+                            <div class='interactive-content pl-4 text-sm'>
+                                <p class="py-1 text-slate-600"><strong>Púricas (Anel Duplo):</strong> Adenina (A) e Guanina (G).</p>
+                                <p class="py-1 text-slate-600"><strong>Pirimidínicas (Anel Simples):</strong> Citosina (C), Timina (T) e Uracila (U).</p>
+                                <p class="py-1 text-slate-600"><strong>Pareamento no DNA:</strong> A=T (2 pontes de hidrogênio), C≡G (3 pontes de hidrogênio).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aba Mapas Mentais -->
+            <div id="mindmaps" class="tab-content">
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Mapa Mental: Conceitos Gerais -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg mindmap">
+                        <h2 class="text-2xl font-bold mb-4 text-blue-600">Conceitos Gerais</h2>
+                        <ul>
+                            <li><div class="mindmap-toggle p-2 rounded"><strong>Cromossomo</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Molécula de DNA condensada com proteínas.</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Gene</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Segmento de DNA que codifica uma informação.</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Alelos</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Versões diferentes de um mesmo gene (Ex: A e a).</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Genótipo</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Constituição genética/alélica de um indivíduo (Ex: AA, Aa, aa).</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Fenótipo</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Característica observável (física, bioquímica, etc.). É o Genótipo + Ambiente.</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Expressão Gênica</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Processo pelo qual a informação de um gene é usada para criar um produto funcional (RNA ou proteína).</span></li></ul></li>
+                        </ul>
+                    </div>
+                     <!-- Mapa Mental: Estrutura do Nucleotídeo -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg mindmap">
+                        <h2 class="text-2xl font-bold mb-4 text-blue-600">Estrutura do Nucleotídeo</h2>
+                        <ul>
+                            <li><div class="mindmap-toggle p-2 rounded"><strong>1. Grupo Fosfato</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Confere a carga negativa ao DNA/RNA.</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>2. Pentose (Açúcar)</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- <strong>DNA:</strong> Desoxirribose</span></li><li><span class="block py-1 text-slate-600">- <strong>RNA:</strong> Ribose</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>3. Base Nitrogenada</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4">
+                                     <li><span class="block py-1 text-slate-600">- <strong>Púricas (anel duplo):</strong> Adenina (A), Guanina (G)</span></li>
+                                     <li><span class="block py-1 text-slate-600">- <strong>Pirimidínicas (anel simples):</strong> Citosina (C), Timina (T, no DNA), Uracila (U, no RNA)</span></li>
+                                </ul>
+                            </li>
+                             <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Ligações de Hidrogênio</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Unem as fitas de DNA: A=T (2 pontes), C≡G (3 pontes).</span></li></ul></li>
+                        </ul>
+                    </div>
+                     <!-- Mapa Mental: Leis de Mendel -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg mindmap">
+                        <h2 class="text-2xl font-bold mb-4 text-blue-600">Leis de Mendel</h2>
+                        <ul>
+                             <li><div class="mindmap-toggle p-2 rounded"><strong>Princípio da Dominância</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Em um heterozigoto (Aa), o alelo dominante (A) mascara o efeito do alelo recessivo (a).</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>1ª Lei (Segregação)</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Foco: <strong>UMA</strong> característica.</span></li><li><span class="block py-1 text-slate-600">- Os dois alelos de um gene se separam na formação dos gametas.</span></li></ul>
+                            </li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>2ª Lei (Segregação Independente)</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Foco: <strong>DUAS OU MAIS</strong> características.</span></li><li><span class="block py-1 text-slate-600">- Alelos para genes diferentes se distribuem de forma independente.</span></li></ul>
+                            </li>
+                        </ul>
+                    </div>
+                     <!-- Mapa Mental: Genética de Populações -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg mindmap">
+                        <h2 class="text-2xl font-bold mb-4 text-blue-600">Genética de Populações</h2>
+                        <ul>
+                            <li><div class="mindmap-toggle p-2 rounded"><strong>Equilíbrio de Hardy-Weinberg</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Descreve uma população que <strong>NÃO</strong> está evoluindo.</span></li><li><span class="block py-1 text-slate-600">- Frequências de alelos e genótipos permanecem constantes.</span></li></ul>
+                            </li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>5 Fatores Evolutivos (Quebram o Equilíbrio)</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4">
+                                    <li><span class="block py-1 text-slate-600">1. <strong>Mutação:</strong> Cria novos alelos.</span></li>
+                                    <li><span class="block py-1 text-slate-600">2. <strong>Migração (Fluxo Gênico):</strong> Entrada/Saída de alelos.</span></li>
+                                    <li><span class="block py-1 text-slate-600">3. <strong>Deriva Genética:</strong> Mudanças aleatórias (em pop. pequenas).</span></li>
+                                    <li><span class="block py-1 text-slate-600">4. <strong>Acasalamento Não-Aleatório:</strong> Preferências por parceiros.</span></li>
+                                    <li><span class="block py-1 text-slate-600">5. <strong>Seleção Natural:</strong> Adaptação ao ambiente.</span></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- Mapa Mental: Dogma Central -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg mindmap">
+                        <h2 class="text-2xl font-bold mb-4 text-blue-600">Dogma Central</h2>
+                        <h3 class="text-md font-semibold text-slate-600 -mt-3 mb-3">(Mecanismos de Replicação do DNA)</h3>
+                        <ul>
+                            <li><div class="mindmap-toggle p-2 rounded"><strong>Replicação (DNA → DNA)</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Processo semiconservativo.</span></li><li><span class="block py-1 text-slate-600">- Enzima principal: DNA Polimerase.</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Transcrição (DNA → RNA)</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Ocorre no núcleo (eucariotos).</span></li><li><span class="block py-1 text-slate-600">- Enzima principal: RNA Polimerase.</span></li></ul></li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Tradução (RNA → Proteína)</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4"><li><span class="block py-1 text-slate-600">- Ocorre nos ribossomos (citoplasma).</span></li><li><span class="block py-1 text-slate-600">- O RNAm é lido em códons pelo RNAt.</span></li></ul></li>
+                        </ul>
+                    </div>
+                     <!-- Mapa Mental: Teorias da Evolução -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg mindmap">
+                        <h2 class="text-2xl font-bold mb-4 text-blue-600">Teorias da Evolução</h2>
+                        <ul>
+                            <li><div class="mindmap-toggle p-2 rounded"><strong>Lamarckismo</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4">
+                                    <li><span class="block py-1 text-slate-600">- <strong>Lei do Uso e Desuso:</strong> O uso desenvolve uma estrutura, o desuso a atrofia.</span></li>
+                                    <li><span class="block py-1 text-slate-600">- <strong>Herança dos Caracteres Adquiridos:</strong> Modificações obtidas em vida são passadas aos descendentes.</span></li>
+                                </ul>
+                            </li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Darwinismo</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4">
+                                    <li><span class="block py-1 text-slate-600">- <strong>Variação Pré-existente:</strong> Indivíduos em uma população já nascem com diferenças.</span></li>
+                                    <li><span class="block py-1 text-slate-600">- <strong>Seleção Natural:</strong> O ambiente "escolhe" os indivíduos mais aptos.</span></li>
+                                </ul>
+                            </li>
+                            <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Neodarwinismo (Teoria Sintética)</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4">
+                                    <li><span class="block py-1 text-slate-600">- Une o Darwinismo com a Genética.</span></li>
+                                    <li><span class="block py-1 text-slate-600">- Fontes de variação: <strong>Mutação</strong> e <strong>Recombinação Gênica</strong>.</span></li>
+                                </ul>
+                            </li>
+                             <li class="mt-2"><div class="mindmap-toggle p-2 rounded"><strong>Filogenia</strong><svg class="chevron h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></div>
+                                <ul class="mindmap-content pl-4">
+                                    <li><span class="block py-1 text-slate-600">- Estudo das relações de parentesco evolutivo entre os seres vivos.</span></li>
+                                     <li><span class="block py-1 text-slate-600">- Frequentemente representada por árvores filogenéticas.</span></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Aba Dicas para a Prova -->
+            <div id="tips" class="tab-content">
+                <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg space-y-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-blue-600 mb-4">Acalme a Mente, Confie no seu Preparo</h2>
+                        <ul class="list-disc list-inside space-y-4 text-slate-700">
+                            <li><strong>Respire Fundo:</strong> Antes de começar a prova, feche os olhos e respire lenta e profundamente. Oxigenar o cérebro ajuda a reduzir a ansiedade e a pensar com mais clareza.</li>
+                            <li><strong>Leia com Atenção:</strong> Leia cada pergunta e todas as alternativas completamente. As questões são projetadas para testar sua análise, e uma palavra pode mudar todo o sentido.</li>
+                             <li><strong>Gerencie seu Tempo:</strong> Não gaste tempo demais em uma única questão. Se estiver em dúvida, marque-a e volte depois. É melhor garantir as questões que você sabe do que perder tempo em uma só.</li>
+                            <li><strong>Durma Bem:</strong> Uma boa noite de sono é mais valiosa que horas de estudo na madrugada. O cérebro consolida o aprendizado durante o sono. Você precisa estar descansado para pensar criticamente.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-green-600 mb-4">Integridade Acadêmica: O Valor do seu Esforço</h2>
+                         <ul class="list-disc list-inside space-y-4 text-slate-700">
+                            <li><strong>O Verdadeiro Objetivo:</strong> Lembre-se que a nota é um reflexo, mas o conhecimento é para a vida. O objetivo é se tornar um profissional competente e confiável.</li>
+                            <li><strong>Construindo Confiança Real:</strong> A satisfação de obter um bom resultado com seu próprio esforço constrói uma autoconfiança duradoura que nenhuma cola pode oferecer.</li>
+                            <li><strong>Respeite seu Processo:</strong> Você dedicou tempo e esforço para chegar até aqui. Confie no seu preparo. Colar é desvalorizar todo o trabalho que você teve.</li>
+                            <li><strong>Ética Profissional Começa Agora:</strong> A honestidade e a integridade que você pratica como estudante são a base da ética que você levará para sua carreira.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ... (Todo o script da versão anterior, incluindo a lógica das abas, quiz, jogo da forca e mapas mentais) ...
+        // SCRIPT COMPLETO ADICIONADO ABAIXO
+        document.addEventListener('DOMContentLoaded', () => {
+            // LÓGICA DAS ABAS
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            document.querySelector('nav').addEventListener('click', (event) => {
+                const clickedTab = event.target.closest('.tab-btn');
+                if (!clickedTab) return;
+                const tabId = clickedTab.dataset.tab;
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                clickedTab.classList.add('active');
+                tabContents.forEach(content => content.classList.toggle('active', content.id === tabId));
+            });
+
+            // DADOS DO QUIZ
+            const quizData = [
+                // 35 Questões
+                { question: "1. Dois estudantes debatem sobre a Primeira Lei de Mendel. Aluno 1: 'Ela diz que os alelos para cor e forma da semente se separam independentemente'. Aluno 2: 'Não, ela afirma que os dois alelos de um mesmo gene se separam durante a formação dos gametas'. Quem está correto?", options: ["Aluno 1", "Aluno 2", "Ambos estão errados", "Ambos estão corretos"], answer: "Aluno 2" },
+                { question: "2. Um geneticista estuda uma população de 50 indivíduos em uma ilha. Ele nota que, por puro acaso, a frequência de um alelo raro aumentou drasticamente. Qual pressuposto de Hardy-Weinberg foi violado?", options: ["Ausência de mutação.", "Acasalamento aleatório.", "População não era grande (sujeita à deriva genética).", "Ausência de seleção natural."], answer: "População não era grande (sujeita à deriva genética)." },
+                { question: "3. Em uma palestra, um cientista afirma: 'Em uma população em perfeito equilíbrio, a seleção sexual, onde fêmeas preferem machos com caudas longas, não altera as frequências dos alelos'. Por que esta afirmação está incorreta?", options: ["Porque a seleção sexual é uma forma de mutação.", "Porque a preferência por um traço viola o acasalamento aleatório.", "Porque a seleção sexual só importa em populações pequenas.", "A afirmação está correta."], answer: "Porque a preferência por um traço viola o acasalamento aleatório." },
+                { question: "4. Um pesquisador cruza um indivíduo AaBb com aabb e espera quatro tipos de descendentes em proporções iguais. Qual lei fundamenta essa expectativa?", options: ["Lei da Dominância.", "Primeira Lei de Mendel.", "Segunda Lei de Mendel (Segregação Independente).", "Equilíbrio de Hardy-Weinberg."], answer: "Segunda Lei de Mendel (Segregação Independente)." },
+                { question: "5. Uma população de pássaros vive em uma área onde ocorre a chegada constante de indivíduos de uma população vizinha. Um biólogo afirma que essa população está em equilíbrio. Por que ele está errado?", options: ["Porque a migração (fluxo gênico) altera as frequências dos alelos.", "Porque a população é muito grande.", "Porque a mutação sempre ocorre.", "Porque a seleção natural impede a migração."], answer: "Porque a migração (fluxo gênico) altera as frequências dos alelos." },
+                { question: "6. Um estudante argumenta: 'A seleção natural é o único fator que realmente causa evolução'. Qual é a falha nesse argumento?", options: ["O argumento está correto.", "Mutação e migração também são forças evolutivas potentes.", "Apenas a deriva genética causa evolução.", "O acasalamento aleatório é o motor da evolução."], answer: "Mutação e migração também são forças evolutivas potentes." },
+                { question: "7. Um indivíduo 'Gg' produzirá gametas. De acordo com a Primeira Lei de Mendel, qual a proporção esperada?", options: ["100% 'Gg'.", "50% 'G' e 50% 'g'.", "75% 'G' e 25% 'g'.", "Todos conterão ambos os alelos."], answer: "50% 'G' e 50% 'g'." },
+                { question: "8. Uma droga impede 100% das mutações em uma população de bactérias. Se as outras 4 condições de Hardy-Weinberg forem mantidas, o que acontece?", options: ["Ela evoluiria rapidamente.", "Ela entraria em equilíbrio, pois a fonte de nova variação foi removida.", "A seleção natural se tornaria mais forte.", "A população cresceria indefinidamente."], answer: "Ela entraria em equilíbrio, pois a fonte de nova variação foi removida." },
+                { question: "9. Um aluno diz: 'A Segunda Lei de Mendel é apenas uma consequência da Primeira Lei'. Por que isso é uma simplificação?", options: ["A afirmação está correta.", "Porque a 1ª Lei foca em um gene, enquanto a 2ª foca na segregação independente de *diferentes* genes.", "Porque a 2ª Lei se aplica a todos os seres vivos, e a 1ª apenas a plantas.", "Porque a 2ª Lei foi descoberta antes da 1ª."], answer: "Porque a 1ª Lei foca em um gene, enquanto a 2ª foca na segregação independente de *diferentes* genes." },
+                { question: "10. Um pesquisador encontra uma população onde 9% dos indivíduos têm um fenótipo recessivo (aa). Assumindo equilíbrio, qual é a frequência do alelo recessivo (a)?", options: ["9%", "81%", "30%", "70%"], answer: "30%" },
+                { question: "11. Em ervilhas, amarelo (V) é dominante sobre verde (v). Um produtor cruza uma planta amarela com uma verde e obtém 50% de descendentes amarelos e 50% verdes. Qual era o genótipo da planta amarela?", options: ["VV", "Vv", "vv", "Impossível determinar."], answer: "Vv" },
+                { question: "12. Qual a principal diferença entre deriva genética e seleção natural?", options: ["Não há diferença.", "Deriva é um processo aleatório (acaso), seleção é direcional (adaptação).", "Deriva só ocorre em populações grandes.", "Seleção não altera as frequências dos alelos."], answer: "Deriva é um processo aleatório (acaso), seleção é direcional (adaptação)." },
+                { question: "13. Um estudante de biologia molecular afirma: 'A ligação entre Adenina e Timina é mais forte que a entre Guanina e Citosina, pois A e T são bases maiores'. Analise a afirmação.", options: ["A afirmação está correta.", "A afirmação está incorreta; a ligação Guanina-Citosina é mais forte porque possui três pontes de hidrogênio, enquanto Adenina-Timina possui apenas duas.", "Ambas as ligações têm a mesma força.", "A força da ligação depende do açúcar, não das bases nitrogenadas."], answer: "A afirmação está incorreta; a ligação Guanina-Citosina é mais forte porque possui três pontes de hidrogênio, enquanto Adenina-Timina possui apenas duas." },
+                { question: "14. Um cientista bloqueia o RNA transportador (RNAt). Qual a consequência imediata na célula?", options: ["A transcrição seria impedida.", "Os aminoácidos não seriam levados ao ribossomo, interrompendo a síntese de proteína.", "A replicação do DNA pararia.", "O RNAm não conseguiria sair do núcleo."], answer: "Os aminoácidos não seriam levados ao ribossomo, interrompendo a síntese de proteína." },
+                { question: "15. Comparando Lamarck e Darwin, qual deles diria que 'uma girafa se esforçou, seu pescoço cresceu e essa característica foi passada aos filhos'?", options: ["Darwin (seleção natural).", "Lamarck (herança dos caracteres adquiridos).", "Ambos concordavam nisso.", "Nenhum, essa ideia é do Neodarwinismo."], answer: "Lamarck (herança dos caracteres adquiridos)." },
+                { question: "16. Uma população em equilíbrio viola apenas uma condição: o acasalamento não é aleatório. O que acontece?", options: ["As frequências alélicas e genotípicas mudam.", "As frequências genotípicas mudam, mas as alélicas podem permanecer as mesmas.", "Nada muda.", "A população entra em extinção."], answer: "As frequências genotípicas mudam, mas as alélicas podem permanecer as mesmas." },
+                { question: "17. A replicação do DNA é semiconservativa porque:", options: ["Metade do DNA é copiada.", "Cada nova molécula de DNA contém uma fita antiga e uma fita nova.", "Apenas genes importantes são conservados.", "O processo economiza energia."], answer: "Cada nova molécula de DNA contém uma fita antiga e uma fita nova." },
+                { question: "18. Um pesquisador cruza duas plantas de flores roxas e obtém alguns descendentes de flores brancas. Sabendo que roxo (R) é dominante, qual o genótipo dos pais?", options: ["Ambos RR.", "Um RR e outro Rr.", "Ambos Rr.", "Ambos rr."], answer: "Ambos Rr." },
+                { question: "19. Em qual cenário a DERIVA GENÉTICA teria maior impacto?", options: ["Uma população de 1 milhão de insetos.", "Uma população de 100 elefantes em uma reserva isolada.", "Uma população humana em uma grande metrópole.", "Uma população de bactérias em laboratório."], answer: "Uma população de 100 elefantes em uma reserva isolada." },
+                { question: "20. O que significa dizer que o 'código genético' é degenerado?", options: ["Que o código está se deteriorando.", "Que um códon pode codificar vários aminoácidos.", "Que diferentes códons podem codificar o mesmo aminoácido.", "Que o código não tem utilidade."], answer: "Que diferentes códons podem codificar o mesmo aminoácido." },
+                { question: "21. Um colega afirma: 'A única diferença entre um nucleotídeo de DNA e um de RNA é a troca de Timina por Uracila'. Qual outro componente fundamental é diferente?", options: ["O grupo fosfato.", "A afirmação está correta, não há outra diferença.", "O açúcar pentose: no DNA é a desoxirribose, e no RNA é a ribose.", "A base nitrogenada Guanina."], answer: "O açúcar pentose: no DNA é a desoxirribose, e no RNA é a ribose." },
+                { question: "22. Em um cruzamento-teste, um indivíduo com fenótipo dominante é cruzado com um homozigoto recessivo. Se nascerem descendentes com o fenótipo recessivo, o que se pode concluir sobre o progenitor dominante?", options: ["Ele é homozigoto dominante.", "Ele é heterozigoto.", "Ele é homozigoto recessivo.", "O teste foi inconclusivo."], answer: "Ele é heterozigoto." },
+                { question: "23. Uma pequena ilha é colonizada por poucos pássaros que, por acaso, têm uma frequência muito alta de um alelo para bicos curvos. Com o tempo, toda a população da ilha tem bicos curvos. Este é um exemplo clássico de:", options: ["Seleção natural.", "Fluxo gênico.", "Efeito do fundador (um tipo de deriva genética).", "Mutação direcionada."], answer: "Efeito do fundador (um tipo de deriva genética)." },
+                { question: "24. A Teoria Sintética da Evolução (Neodarwinismo) incorporou os conhecimentos da Genética à teoria de Darwin. Qual foi a principal contribuição?", options: ["A ideia de seleção natural.", "A explicação da origem da variação genética através da mutação e recombinação.", "A lei do uso e desuso.", "A ideia de que a Terra é muito antiga."], answer: "A explicação da origem da variação genética através da mutação e recombinação." },
+                { question: "25. Um estudante agrupa as bases nitrogenadas da seguinte forma: Púricas (Adenina, Citosina) e Pirimidínicas (Guanina, Timina). Qual o erro na classificação dele?", options: ["Não há erro.", "Ele inverteu os grupos; Adenina e Guanina são púricas, enquanto Citosina e Timina são pirimidínicas.", "Timina é, na verdade, uma base púrica.", "Adenina é uma base pirimidínica."], answer: "Ele inverteu os grupos; Adenina e Guanina são púricas, enquanto Citosina e Timina são pirimidínicas." },
+                { question: "26. Um palestrante afirma: 'A mutação é o fator evolutivo menos importante, pois ocorre raramente'. Por que essa visão é contestável?", options: ["A visão está correta.", "Porque a mutação é a fonte primária de TODA a variação genética sobre a qual os outros fatores atuam.", "Porque a migração é menos importante que a mutação.", "Porque apenas a seleção natural é importante."], answer: "Porque a mutação é a fonte primária de TODA a variação genética sobre a qual os outros fatores atuam." },
+                { question: "27. Em um debate sobre a teoria de Darwin, um aluno afirma: 'Os indivíduos mais fortes são sempre os mais aptos e os que sobrevivem'. Qual é a correção necessária para essa afirmação?", options: ["A afirmação está perfeitamente correta.", "A 'aptidão' em termos evolutivos se refere à maior capacidade de deixar descendentes férteis, não necessariamente à força física.", "Apenas os indivíduos mais inteligentes sobrevivem.", "A força não tem nenhuma relação com a sobrevivência."], answer: "A 'aptidão' em termos evolutivos se refere à maior capacidade de deixar descendentes férteis, não necessariamente à força física." },
+                { question: "28. Qual processo garante que um indivíduo com genótipo 'AaBb' possa produzir gametas com a combinação 'ab', mesmo que seus pais fossem 'AABB' e 'aabb'?", options: ["A Primeira Lei de Mendel.", "A Segunda Lei de Mendel (Segregação Independente).", "A deriva genética.", "O efeito do fundador."], answer: "A Segunda Lei de Mendel (Segregação Independente)." },
+                { question: "29. Uma população sofre um desastre natural que elimina 90% dos seus membros aleatoriamente. O pool genético da população sobrevivente é muito diferente do original. Este evento é chamado de:", options: ["Seleção natural.", "Fluxo gênico.", "Efeito gargalo (um tipo de deriva genética).", "Mutação em massa."], answer: "Efeito gargalo (um tipo de deriva genética)." },
+                { question: "30. Um biólogo argumenta: 'O objetivo da evolução é criar organismos cada vez mais perfeitos e complexos'. Por que essa visão teleológica da evolução é cientificamente imprecisa?", options: ["A visão está correta, a evolução busca a perfeição.", "A evolução não tem um 'objetivo'; é um processo não direcionado de adaptação às condições ambientais atuais.", "A complexidade sempre diminui com a evolução.", "O objetivo é criar organismos mais simples."], answer: "A evolução não tem um 'objetivo'; é um processo não direcionado de adaptação às condições ambientais atuais." },
+                { question: "31. Durante a replicação do DNA, a enzima DNA Polimerase tem uma função crucial. Um estudante afirma que 'ela separa as duas fitas de DNA para iniciar o processo'. Qual é a principal incorreção nesse argumento?", options: ["A afirmação está correta.", "A DNA Polimerase sintetiza a nova fita de DNA; a enzima que separa as fitas é a Helicase.", "A DNA Polimerase na verdade une fragmentos de DNA.", "A separação das fitas é um processo espontâneo que não requer enzimas."], answer: "A DNA Polimerase sintetiza a nova fita de DNA; a enzima que separa as fitas é a Helicase." },
+                { question: "32. Um pesquisador analisa uma molécula de ácido nucleico e descobre que ela contém o açúcar ribose. Qual conclusão ele pode tirar com certeza?", options: ["É uma molécula de DNA.", "É uma molécula de RNA.", "É uma proteína.", "É uma molécula de fita dupla."], answer: "É uma molécula de RNA." },
+                { question: "33. Um argumento em aula: 'O grupo fosfato é o que diferencia os quatro tipos de nucleotídeos (A, T, C, G) no DNA.' Por que isso está errado?", options: ["O que os diferencia é o açúcar (pentose).", "O que os diferencia é a base nitrogenada.", "A afirmação está correta.", "O que os diferencia é o número de pontes de hidrogênio."], answer: "O que os diferencia é a base nitrogenada." },
+                { question: "34. A filogenia é uma área da biologia que busca entender as relações evolutivas entre os seres vivos. Um estudante afirma: 'Para construir uma árvore filogenética, apenas características visíveis como formato do corpo e cor são úteis.' Por que esta visão é limitada?", options: ["A visão está correta.", "Porque a filogenia moderna depende principalmente da comparação de sequências de DNA e proteínas, que são mais precisas para determinar o parentesco.", "Porque a filogenia não estuda parentesco, mas sim a distribuição geográfica.", "Porque apenas o registro fóssil é usado na filogenia."], answer: "Porque a filogenia moderna depende principalmente da comparação de sequências de DNA e proteínas, que são mais precisas para determinar o parentesco." },
+                { question: "35. Um cientista observa uma população de insetos que vive em uma árvore de tronco escuro. Predadores comem facilmente os insetos de cor clara. Após gerações, quase todos os insetos são escuros. Como Darwin e Lamarck explicariam esse fato de maneiras diferentes?", options: ["Ambos diriam que os insetos se esforçaram para escurecer.", "Darwin diria que a variação de cor já existia e a seleção natural favoreceu os escuros. Lamarck diria que a necessidade de se camuflar fez os insetos escurecerem e passar essa cor aos filhos.", "Lamarck falaria de seleção natural, e Darwin de uso e desuso.", "Ambos explicariam o fato usando apenas o conceito de mutação."], answer: "Darwin diria que a variação de cor já existia e a seleção natural favoreceu os escuros. Lamarck diria que a necessidade de se camuflar fez os insetos escurecerem e passar essa cor aos filhos." }
+           
+            ];
+
+            // LÓGICA DO QUIZ
+            const quizContainer = document.getElementById('quiz-container');
+            const resultsContainer = document.getElementById('results-container');
+            const submitBtn = document.getElementById('submit-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            
+            function loadQuiz() {
+                quizContainer.innerHTML = quizData.map((item, index) => {
+                    const shuffledOptions = [...item.options].sort(() => Math.random() - 0.5);
+                    const optionsHTML = shuffledOptions.map(option => `<label class="block border border-slate-200 rounded-lg p-4 my-2 hover:bg-slate-50 cursor-pointer"><input type="radio" name="question${index}" value="${option}" class="mr-3 accent-blue-600"><span>${option}</span></label>`).join('');
+                    return `<div class="mb-6"><p class="text-lg font-semibold mb-3">${item.question}</p><div>${optionsHTML}</div><div id="feedback-${index}" class="mt-2 text-sm"></div></div>`;
+                }).join('');
+            }
+            function submitQuiz() {
+                let score = 0;
+                quizData.forEach((item, index) => {
+                    const feedbackEl = document.getElementById(`feedback-${index}`);
+                    const selectedOption = quizContainer.querySelector(`input[name="question${index}"]:checked`);
+                    if (selectedOption) {
+                        const answerText = selectedOption.value.split(' (')[0].trim();
+                        const correctAnswerText = item.answer.split(' (')[0].trim();
+                        if (answerText === correctAnswerText) { score++; feedbackEl.innerHTML = `<p class="font-semibold text-green-700">✔️ Correto!</p>`; }
+                        else { feedbackEl.innerHTML = `<p class="font-semibold text-red-700">❌ Incorreto. A resposta correta é: "${item.answer}"</p>`; }
+                    } else { feedbackEl.innerHTML = `<p class="font-semibold text-yellow-700">⚠️ Não respondida. A resposta correta é: "${item.answer}"</p>`; }
+                    quizContainer.querySelectorAll(`input[name="question${index}"]`).forEach(input => input.disabled = true);
+                });
+                resultsContainer.innerHTML = `<h2 class="text-2xl font-bold">Seu resultado:</h2><p class="text-4xl font-bold my-3 ${score / quizData.length >= 0.7 ? 'text-green-600' : 'text-red-600'}">${score} de ${quizData.length}</p>`;
+                resultsContainer.classList.remove('hidden'); submitBtn.classList.add('hidden'); resetBtn.classList.remove('hidden');
+            }
+            function resetQuiz() { resultsContainer.classList.add('hidden'); submitBtn.classList.remove('hidden'); resetBtn.classList.add('hidden'); loadQuiz(); }
+            
+            loadQuiz();
+            submitBtn.addEventListener('click', submitQuiz);
+            resetBtn.addEventListener('click', resetQuiz);
+
+            // LÓGICA DO JOGO DA FORCA
+            const hangmanSelectionPanel = document.getElementById('hangman-selection-panel');
+            const hangmanGameArea = document.getElementById('hangman-game-area');
+            const questionListDiv = document.getElementById('question-list');
+            const hangmanCanvas = document.getElementById('hangman-canvas');
+            const ctx = hangmanCanvas.getContext('2d');
+            const wordDisplay = document.getElementById('word-display');
+            const keyboardDiv = document.getElementById('keyboard');
+            const messageEl = document.getElementById('hangman-message');
+            const backToSelectionBtn = document.getElementById('back-to-selection-btn');
+            const themeSelect = document.getElementById('theme-select-gen');
+            const clueEl = document.getElementById('hangman-clue');
+
+            const wordList = {
+                leisDeMendel: [
+                    { word: 'SEGREGACAO', clue: 'Princípio da Primeira Lei de Mendel.' },
+                    { word: 'ALELOS', clue: 'Versões alternativas de um mesmo gene.' },
+                    { word: 'GAMETAS', clue: 'Células reprodutivas que carregam metade da informação genética.' },
+                    { word: 'DOMINANTE', clue: 'Alelo que se expressa mesmo em dose única.' },
+                    { word: 'RECESSIVO', clue: 'Alelo que só se expressa em dose dupla.' },
+                    { word: 'HETEROZIGOTO', clue: 'Indivíduo com dois alelos diferentes (Aa).' },
+                    { word: 'HOMOZIGOTO', clue: 'Indivíduo com dois alelos iguais (AA ou aa).' }
+                ],
+                hardyWeinberg: [
+                    { word: 'MUTACAO', clue: 'Fonte primária de nova variação genética.' },
+                    { word: 'MIGRACAO', clue: 'Movimento de indivíduos (e seus alelos) entre populações.' },
+                    { word: 'SELECAO', clue: 'Mecanismo onde o ambiente favorece certas características.' },
+                    { word: 'DERIVA', clue: 'Mudança aleatória na frequência dos alelos.' },
+                    { word: 'EQUILIBRIO', clue: 'Estado de uma população que não está evoluindo.' },
+                    { word: 'ALEATORIO', clue: 'Tipo de acasalamento necessário para o equilíbrio.' }
+                ],
+                teoriasEvolucao: [
+                    { word: 'LAMARCK', clue: 'Teoria baseada no uso/desuso e herança de caracteres adquiridos.' },
+                    { word: 'DARWIN', clue: 'Teoria baseada na variação e seleção natural.' },
+                    { word: 'SELECAO', clue: 'Processo principal na teoria de Darwin.' },
+                    { word: 'ADAPTACAO', clue: 'Resultado da seleção natural ao longo do tempo.' },
+                    { word: 'VARIACAO', clue: 'Diferenças pré-existentes entre os indivíduos de uma população.' },
+                    { word: 'NEODARWINISMO', clue: 'Une a seleção natural com a genética moderna.'}
+                ],
+                dogmaCentral: [
+                    { word: 'TRANSCRICAO', clue: 'Processo de síntese de RNA a partir de um molde de DNA.' },
+                    { word: 'TRADUCAO', clue: 'Processo de síntese de proteína a partir de um molde de RNAm.' },
+                    { word: 'RIBOSSOMO', clue: 'Organela onde ocorre a síntese de proteínas.' },
+                    { word: 'CODON', clue: 'Sequência de três nucleotídeos no RNAm.' },
+                    { word: 'NUCLEO', clue: 'Local onde ocorre a transcrição em eucariotos.' },
+                    { word: 'REPLICACAO', clue: 'Processo de duplicação da molécula de DNA.'}
+                ],
+                 estruturaNucleotideo: [
+                    { word: 'FOSFATO', clue: 'Componente que confere a carga negativa ao DNA.' },
+                    { word: 'PENTOSE', clue: 'O açúcar de 5 carbonos do nucleotídeo.' },
+                    { word: 'PURINA', clue: 'Tipo de base com anel duplo (A, G).' },
+                    { word: 'PIRIMIDINA', clue: 'Tipo de base com anel simples (C, T, U).' },
+                    { word: 'TIMINA', clue: 'Base que pareia com a Adenina no DNA.' },
+                    { word: 'URACILA', clue: 'Base que substitui a Timina no RNA.' },
+                    { word: 'HIDROGENIO', clue: 'Tipo de ponte que une as bases nitrogenadas.' },
+                    { word: 'DESOXIRRIBOSE', clue: 'Açúcar específico do DNA.' },
+                    { word: 'RIBOSE', clue: 'Açúcar específico do RNA.' }
+                ]
+            };
+
+            let selectedWord, guessedLetters, wrongGuesses;
+
+            function displayQuestionPanel(theme) {
+                hangmanGameArea.classList.add('hidden');
+                hangmanSelectionPanel.classList.remove('hidden');
+                const wordsForTheme = wordList[theme];
+                questionListDiv.innerHTML = wordsForTheme.map((entry, index) => `<button class="question-panel-btn" data-index="${index}">${index + 1}. ${entry.clue}</button>`).join('');
+            }
+
+            function handleQuestionSelection(e) {
+                const button = e.target.closest('.question-panel-btn');
+                if (!button) return;
+                const theme = themeSelect.value;
+                const wordIndex = parseInt(button.dataset.index, 10);
+                startSpecificGame(theme, wordIndex);
+            }
+
+            function startSpecificGame(theme, index) {
+                hangmanSelectionPanel.classList.add('hidden');
+                hangmanGameArea.classList.remove('hidden');
+                const entry = wordList[theme][index];
+                selectedWord = entry.word;
+                clueEl.textContent = `Dica: ${entry.clue}`;
+                guessedLetters = new Set();
+                wrongGuesses = 0;
+                messageEl.textContent = '';
+                drawHangman();
+                setupWordDisplay();
+                setupKeyboard();
+            }
+
+            function drawHangman() {
+                ctx.clearRect(0, 0, hangmanCanvas.width, hangmanCanvas.height);
+                ctx.strokeStyle = '#374151'; ctx.lineWidth = 3; ctx.beginPath();
+                ctx.moveTo(10, 230); ctx.lineTo(190, 230); ctx.stroke();
+                if (wrongGuesses > 0) { ctx.moveTo(50, 230); ctx.lineTo(50, 20); ctx.stroke(); }
+                if (wrongGuesses > 1) { ctx.lineTo(130, 20); ctx.stroke(); }
+                if (wrongGuesses > 2) { ctx.lineTo(130, 50); ctx.stroke(); }
+                if (wrongGuesses > 3) { ctx.moveTo(145, 65); ctx.arc(130, 65, 15, 0, Math.PI * 2); ctx.stroke(); }
+                if (wrongGuesses > 4) { ctx.moveTo(130, 80); ctx.lineTo(130, 150); ctx.stroke(); }
+                if (wrongGuesses > 5) { ctx.moveTo(130, 100); ctx.lineTo(100, 130); ctx.stroke(); }
+                if (wrongGuesses > 6) { ctx.moveTo(130, 100); ctx.lineTo(160, 130); ctx.stroke(); }
+                if (wrongGuesses > 7) { ctx.moveTo(130, 150); ctx.lineTo(100, 180); ctx.stroke(); }
+                if (wrongGuesses > 8) { ctx.moveTo(130, 150); ctx.lineTo(160, 180); ctx.stroke(); }
+            }
+            function setupWordDisplay() { wordDisplay.innerHTML = selectedWord.split('').map(() => `<div class="letter-box flex items-center justify-center font-bold"></div>`).join(''); }
+            function setupKeyboard() {
+                keyboardDiv.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter => `<button class="keyboard-btn p-2 rounded bg-slate-200 hover:bg-slate-300 font-semibold">${letter}</button>`).join('');
+                keyboardDiv.addEventListener('click', handleGuess);
+            }
+            function updateWordDisplay() {
+                const letterBoxes = wordDisplay.children;
+                selectedWord.split('').forEach((letter, index) => { if (guessedLetters.has(letter)) letterBoxes[index].textContent = letter; });
+            }
+            function checkGameStatus() {
+                const isWinner = selectedWord.split('').every(letter => guessedLetters.has(letter));
+                if (isWinner) { messageEl.textContent = 'Você venceu!'; messageEl.style.color = 'green'; disableKeyboard(); }
+                if (wrongGuesses > 8) { messageEl.textContent = `Você perdeu! A palavra era: ${selectedWord}`; messageEl.style.color = 'red'; disableKeyboard(); }
+            }
+            function disableKeyboard() {
+                keyboardDiv.removeEventListener('click', handleGuess);
+                keyboardDiv.querySelectorAll('button').forEach(btn => btn.disabled = true);
+            }
+            function handleGuess(e) {
+                if (e.target.tagName !== 'BUTTON' || e.target.disabled) return;
+                const letter = e.target.textContent; e.target.disabled = true;
+                if (selectedWord.includes(letter)) { guessedLetters.add(letter); updateWordDisplay(); } else { wrongGuesses++; drawHangman(); }
+                checkGameStatus();
+            }
+            
+            themeSelect.addEventListener('change', (e) => displayQuestionPanel(e.target.value));
+            questionListDiv.addEventListener('click', handleQuestionSelection);
+            backToSelectionBtn.addEventListener('click', () => displayQuestionPanel(themeSelect.value));
+            displayQuestionPanel(themeSelect.value);
+
+            // LÓGICA DOS MAPAS MENTAIS E QUADROS INTERATIVOS
+            const toggles = document.querySelectorAll('.interactive-toggle, .mindmap-toggle');
+            toggles.forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const content = toggle.nextElementSibling;
+                    toggle.classList.toggle('open');
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                    } else {
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    }
+                });
+            });
+
+            // LÓGICA DAS ANIMAÇÕES
+            const animationButtons = document.querySelectorAll('.animation-controls button');
+            animationButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const animType = button.dataset.anim;
+                    const stepType = button.dataset.step;
+                    
+                    if (animType === 'mendel') {
+                        handleMendelAnimation(stepType);
+                    } else if (animType === 'population') {
+                        handlePopulationAnimation(stepType);
+                    }
+                });
+            });
+
+            let mendelStep = 0;
+            const mendelDescEl = document.getElementById('mendel-desc');
+            const mendelElements = {
+                p1: document.getElementById('mendel-parent1'),
+                p2: document.getElementById('mendel-parent2'),
+                child: document.getElementById('mendel-child'),
+                g1: document.getElementById('mendel-gamete1'),
+                g2: document.getElementById('mendel-gamete2'),
+            };
+            
+            function handleMendelAnimation(step) {
+                if (step === 'next' && mendelStep < 3) mendelStep++;
+                if (step === 'prev' && mendelStep > 0) mendelStep--;
+                
+                // Reset visual state before applying the current step's state
+                Object.values(mendelElements).forEach(el => { if(el) el.style.opacity = '0'; });
+                if (document.getElementById('mendel-gamete3')) document.getElementById('mendel-gamete3').remove();
+                if (document.getElementById('mendel-gamete4')) document.getElementById('mendel-gamete4').remove();
+
+                switch(mendelStep) {
+                    case 0: // Initial state
+                        mendelDescEl.textContent = "Clique em '»' para iniciar.";
+                        mendelElements.p1.style.opacity = '1';
+                        mendelElements.p2.style.opacity = '1';
+                        break;
+                    case 1: // Dominance
+                        mendelDescEl.textContent = "1. Dominância: O cruzamento de pais puros (RR x rr) gera um filho (F1) 100% heterozigoto (Rr), que expressa o fenótipo dominante.";
+                        mendelElements.p1.style.opacity = '1';
+                        mendelElements.p2.style.opacity = '1';
+                        mendelElements.child.style.opacity = '1';
+                        break;
+                    case 2: // 1st Law
+                        mendelDescEl.textContent = "2. Primeira Lei: O indivíduo F1 (Rr) produz gametas. Seus alelos 'R' e 'r' se segregam.";
+                        mendelElements.child.style.opacity = '1';
+                        mendelElements.child.innerHTML = 'Rr<span class="flower">🟣</span>';
+                        mendelElements.g1.style.opacity = '1';
+                        mendelElements.g2.style.opacity = '1';
+                        break;
+                    case 3: // 2nd Law
+                         mendelDescEl.textContent = "3. Segunda Lei: Para dois genes (RrYy), os alelos se segregam de forma independente, formando 4 tipos de gametas.";
+                         mendelElements.child.style.opacity = '1';
+                         mendelElements.child.innerHTML = 'RrYy';
+                         mendelElements.g1.innerHTML = 'RY'; mendelElements.g1.style.opacity = '1';
+                         mendelElements.g2.innerHTML = 'ry'; mendelElements.g2.style.opacity = '1';
+                         mendelElements.g1.insertAdjacentHTML('afterend', '<div id="mendel-gamete3" class="gamete-cell" style="top: 80%; left: 30%; opacity: 1;">rY</div>');
+                         mendelElements.g2.insertAdjacentHTML('beforebegin', '<div id="mendel-gamete4" class="gamete-cell" style="top: 80%; left: 50%; opacity: 1;">Ry</div>');
+                        break;
+                }
+            }
+
+            let populationStep = 0;
+            const populationDescEl = document.getElementById('population-desc');
+            const populationContainer = document.getElementById('population-anim');
+
+            function initializePopulation() {
+                populationContainer.innerHTML = '';
+                for(let i=0; i<30; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'population-dot';
+                    dot.style.backgroundColor = Math.random() > 0.4 ? '#3b82f6' : '#ef4444'; // azul/vermelho
+                    dot.style.left = `${Math.random() * 90 + 5}%`;
+                    dot.style.top = `${Math.random() * 90 + 5}%`;
+                    populationContainer.appendChild(dot);
+                }
+            }
+
+            function handlePopulationAnimation(step) {
+                if (step === 'next' && populationStep < 6) populationStep++;
+                if (step === 'prev' && populationStep > 0) populationStep--;
+                
+                initializePopulation(); // Reset to base population for each step description
+                
+                switch(populationStep) {
+                    case 0:
+                        populationDescEl.textContent = "Clique em '»' para ver os fatores que quebram o equilíbrio.";
+                        break;
+                    case 1:
+                        populationDescEl.textContent = "1. Equilíbrio: População grande, sem fatores evolutivos. As frequências são estáveis.";
+                        break;
+                    case 2:
+                        populationDescEl.textContent = "2. Mutação: Um alelo azul (A) sofre mutação e se torna um novo alelo (roxo, A').";
+                        populationContainer.children[5].style.backgroundColor = '#8b5cf6';
+                        break;
+                    case 3:
+                        populationDescEl.textContent = "3. Migração (Fluxo Gênico): Um novo alelo (verde) entra na população.";
+                        const migrant = document.createElement('div');
+                        migrant.className = 'population-dot'; migrant.style.backgroundColor = '#16a34a';
+                        migrant.style.left = '50%'; migrant.style.top = '50%';
+                        populationContainer.appendChild(migrant);
+                        break;
+                    case 4:
+                        populationDescEl.textContent = "4. Deriva Genética: Por acaso, apenas uma pequena parte da população sobrevive, alterando as frequências.";
+                         for(let i=0; i < populationContainer.children.length; i++) { if(i > 5) populationContainer.children[i].style.display = 'none'; }
+                        break;
+                    case 5:
+                         populationDescEl.textContent = "5. Acasalamento Não-Aleatório: Indivíduos azuis preferem acasalar com outros azuis.";
+                         const blueDots = Array.from(populationContainer.querySelectorAll('.population-dot[style*="rgb(59, 130, 246)"]'));
+                         blueDots.forEach((d,i) => { d.style.left = `${10 + i * 5}%`; d.style.top = '20%';});
+                        break;
+                    case 6:
+                        populationDescEl.textContent = "6. Seleção Natural: Um predador remove os indivíduos vermelhos (fenótipo menos adaptado).";
+                        const redDots = populationContainer.querySelectorAll('.population-dot[style*="rgb(239, 68, 68)"]');
+                        redDots.forEach(d => d.style.display = 'none');
+                        break;
+                }
+            }
+            
+            // Initial state
+            handleMendelAnimation('prev');
+            handlePopulationAnimation('prev');
+        });
+    </script>
+</body>
+</html>
